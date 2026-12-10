@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every code check, used by the pre-commit hook and CI:
-#   ./scripts/check.sh          # format, lint, line width, tests
+#   ./scripts/check.sh          # format, vet, staticcheck, line width, tests
 #   ./scripts/check.sh --quick  # skip tests (pre-commit)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,6 +15,7 @@ if [[ -n "$unformatted" ]]; then
 fi
 
 go vet ./...
+go tool staticcheck ./... # stricter linter; version pinned in go.mod
 
 too_long=$(find . -name '*.go' -not -path './archived/*' -print0 | xargs -0 awk -v max="$MAX_WIDTH" '
   { line = $0; gsub(/\t/, "    ", line) }

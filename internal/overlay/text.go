@@ -19,6 +19,9 @@ func drawText(dst *ebiten.Image, font *text.GoTextFaceSource, s string, size flo
 	text.Draw(dst, s, &text.GoTextFace{Source: font, Size: size}, op)
 }
 
+// textWidth is how wide s is when drawn on one line.
 func textWidth(font *text.GoTextFaceSource, s string, size float64) float64 {
-	return text.Advance(s, &text.GoTextFace{Source: font, Size: size})
+	const singleLine = 0 // line spacing; unused for one line
+	width, _ := text.Measure(s, &text.GoTextFace{Source: font, Size: size}, singleLine)
+	return width
 }
