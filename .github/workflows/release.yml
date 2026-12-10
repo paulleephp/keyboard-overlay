@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag like v0.1.0 to build a universal macOS app and publish a GitHub Release.
+# Push a tag like v0.1.0 to build the macOS apps and publish a GitHub Release.
 on:
   push:
     tags: ["v*"]
@@ -22,13 +22,15 @@ jobs:
           VERSION=$(cat VERSION)
           [[ "v$VERSION" == "$GITHUB_REF_NAME" ]] || { echo "Tag $GITHUB_REF_NAME != v$VERSION"; exit 1; }
 
-      - name: Build universal app (ad-hoc signed)
-        run: UNIVERSAL=1 ZIP=1 ./scripts/bundle-macos.sh
+      - name: Build Apple Silicon and Intel apps (ad-hoc signed)
+        run: |
+          ARCH=arm64 ZIP=1 ./scripts/bundle-macos.sh
+          ARCH=amd64 ZIP=1 ./scripts/bundle-macos.sh
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" build/KeyboardOverlay-*-macos.zip \
+          gh release create "$GITHUB_REF_NAME" build/KeyboardOverlay-*-macos-*.zip \
             --title "Keyboard Overlay $GITHUB_REF_NAME" \
             --generate-notes

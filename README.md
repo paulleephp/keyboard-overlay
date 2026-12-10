@@ -38,9 +38,12 @@ and [`tap_darwin.c`](internal/input/tap_darwin.c).
 
 ## Install (macOS)
 
-1. Download the latest `KeyboardOverlay-<version>-macos.zip` from
+1. Download the latest zip for your Mac from
    [Releases](https://github.com/paulleephp/keyboard-overlay/releases) and unzip it.
-   It runs on both Apple Silicon and Intel Macs.
+   - `KeyboardOverlay-<version>-macos-apple-silicon.zip` for M1/M2/M3/M4 Macs
+   - `KeyboardOverlay-<version>-macos-intel.zip` for Intel Macs
+
+   Not sure which? Apple menu → **About This Mac**: "Chip: Apple M…" means Apple Silicon.
 2. Move **Keyboard Overlay.app** to your Applications folder.
 3. **First launch:** the app isn't notarized by Apple, so macOS blocks a normal double-click.
    Right-click the app → **Open** → **Open**. If macOS still refuses, go to
@@ -64,12 +67,14 @@ cd keyboard-overlay
 | Command | What it does |
 |---|---|
 | `go run .` | Builds and runs the overlay straight from the terminal (use this while developing) |
-| `./scripts/bundle-macos.sh` | Builds `build/Keyboard Overlay.app` for this Mac |
-| `UNIVERSAL=1 ZIP=1 ./scripts/bundle-macos.sh` | Builds the release app for Apple Silicon and Intel, plus `build/KeyboardOverlay-<version>-macos.zip` |
+| `./scripts/bundle-macos.sh` | Builds `build/<arch>/Keyboard Overlay.app` for this Mac |
+| `ARCH=arm64 ./scripts/bundle-macos.sh` | Builds for Apple Silicon (`build/arm64/`) |
+| `ARCH=amd64 ./scripts/bundle-macos.sh` | Builds for Intel (`build/amd64/`) |
+| `ZIP=1 ./scripts/bundle-macos.sh` | Also writes `build/KeyboardOverlay-<version>-macos-<chip>.zip` |
 | `./scripts/check.sh` | Runs every check: formatting, `go vet`, 100-column limit and tests |
 | `go test ./...` | Runs the tests only |
 
-Then open the app with `open "build/Keyboard Overlay.app"`.
+Then open the app, e.g. `open "build/arm64/Keyboard Overlay.app"` on Apple Silicon.
 `bundle-macos.sh` also accepts `SIGN_IDENTITY="…"` to sign with a specific certificate.
 
 ### Development: use `go run .`
@@ -173,14 +178,15 @@ Bump the number in `VERSION` and commit. Then either:
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-The release workflow builds the universal app and publishes it with auto-generated notes.
+The release workflow builds the Apple Silicon and Intel apps and publishes them with auto-generated notes.
 
 **Manually (from your Mac):** build the zip and upload it with the
 [GitHub CLI](https://cli.github.com).
 
 ```sh
-UNIVERSAL=1 ZIP=1 ./scripts/bundle-macos.sh
-gh release create v0.1.0 build/KeyboardOverlay-0.1.0-macos.zip --generate-notes
+ARCH=arm64 ZIP=1 ./scripts/bundle-macos.sh
+ARCH=amd64 ZIP=1 ./scripts/bundle-macos.sh
+gh release create v0.1.0 build/KeyboardOverlay-0.1.0-macos-*.zip --generate-notes
 ```
 
 ## Credits

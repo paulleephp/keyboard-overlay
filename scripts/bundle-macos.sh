@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Builds "build/Keyboard Overlay.app" so macOS lists it by name in
+# Builds "build/<arch>/Keyboard Overlay.app" so macOS lists it by name in
 # System Settings → Privacy & Security → Input Monitoring.
 #
-#   ./scripts/bundle-macos.sh               # this Mac's architecture
-#   UNIVERSAL=1 ./scripts/bundle-macos.sh   # Apple Silicon + Intel
-#   ZIP=1 ...                               # also write build/KeyboardOverlay-<version>-macos.zip
+#   ./scripts/bundle-macos.sh             # this Mac's architecture
+#   ARCH=arm64 ./scripts/bundle-macos.sh  # Apple Silicon
+#   ARCH=amd64 ./scripts/bundle-macos.sh  # Intel
+#   ZIP=1 ...                             # also write build/KeyboardOverlay-<version>-macos-<chip>.zip
 #
 # Signing: uses SIGN_IDENTITY if set, otherwise the first "Apple Development" /
 # "Developer ID Application" identity in your keychain, otherwise ad-hoc.
@@ -13,24 +14,20 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 BIN=keyboard-overlay
-OUT=build
-APP="$OUT/Keyboard Overlay.app"
 VERSION=$(cat VERSION)
-export CGO_ENABLED=1 # the macOS event tap is written against Apple's C APIs
-
-mkdir -p "$OUT"
-if [[ "${UNIVERSAL:-0}" == "1" ]]; then
-  GOARCH=arm64 go build -trimpath -o "$OUT/$BIN-arm64" .
-  GOARCH=amd64 go build -trimpath -o "$OUT/$BIN-amd64" .
-  lipo -create -output "$OUT/$BIN" "$OUT/$BIN-arm64" "$OUT/$BIN-amd64"
-  rm "$OUT/$BIN-arm64" "$OUT/$BIN-amd64"
-else
-  go build -trimpath -o "$OUT/$BIN" .
-fi
+ARCH="${ARCH:-$(go env GOARCH)}"
+case "$ARCH" in
+  arm64) CHIP=apple-silicon ;;
+  amd64) CHIP=intel ;;
+  *) echo "ARCH must be arm64 or amd64, not '$ARCH'"; exit 1 ;;
+esac
+OUT="build/$ARCH"
+APP="$OUT/Keyboard Overlay.app"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-mv "$OUT/$BIN" "$APP/Contents/MacOS/$BIN"
+# cgo: the macOS event tap is written against Apple's C APIs.
+CGO_ENABLED=1 GOARCH="$ARCH" go build -trimpath -o "$APP/Contents/MacOS/$BIN" .
 cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -52,10 +49,10 @@ PLIST
 IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null \
   | awk -F'"' '/Apple Development|Developer ID Application/ {print $2; exit}' || true)}"
 codesign --force --sign "${IDENTITY:--}" "$APP"
-echo "Built $APP v$VERSION (signed: ${IDENTITY:-ad-hoc})"
+echo "Built $APP v$VERSION for $CHIP (signed: ${IDENTITY:-ad-hoc})"
 
 if [[ "${ZIP:-0}" == "1" ]]; then
-  ZIPFILE="$OUT/KeyboardOverlay-$VERSION-macos.zip"
+  ZIPFILE="build/KeyboardOverlay-$VERSION-macos-$CHIP.zip"
   rm -f "$ZIPFILE"
   ditto -c -k --keepParent "$APP" "$ZIPFILE"
   echo "Packaged $ZIPFILE"
