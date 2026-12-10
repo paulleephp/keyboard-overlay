@@ -9,8 +9,9 @@
   Native, lightweight and open source. Styled after the OBS <i>Input Overlay</i> plugin.
 </p>
 
-<!-- TODO: replace with a demo GIF -->
-<!-- <p align="center"><img src="docs/demo.gif" width="720" alt="Demo"></p> -->
+<p align="center">
+  <img src="docs/screenshot.png" width="860" alt="Keyboard Overlay showing the full keyboard with outlined, slanted keys">
+</p>
 
 ## Features
 
@@ -58,15 +59,20 @@ Requires [Go](https://go.dev/dl/) and the Xcode Command Line Tools (`xcode-selec
 ```sh
 git clone https://github.com/paulleephp/keyboard-overlay.git
 cd keyboard-overlay
-./scripts/bundle-macos.sh
-open "build/Keyboard Overlay.app"
 ```
 
-### Development: use `go run`
+| Command | What it does |
+|---|---|
+| `go run .` | Builds and runs the overlay straight from the terminal (use this while developing) |
+| `./scripts/bundle-macos.sh` | Builds `build/Keyboard Overlay.app` for this Mac |
+| `UNIVERSAL=1 ZIP=1 ./scripts/bundle-macos.sh` | Builds the release app for Apple Silicon and Intel, plus `build/KeyboardOverlay-<version>-macos.zip` |
+| `./scripts/check.sh` | Runs every check: formatting, `go vet`, 100-column limit and tests |
+| `go test ./...` | Runs the tests only |
 
-```sh
-go run .
-```
+Then open the app with `open "build/Keyboard Overlay.app"`.
+`bundle-macos.sh` also accepts `SIGN_IDENTITY="…"` to sign with a specific certificate.
+
+### Development: use `go run .`
 
 When started from a terminal, macOS checks the **terminal's** Input Monitoring permission
 (iTerm, Terminal, …), not the overlay's. Grant your terminal once and every rebuild works
@@ -74,12 +80,6 @@ immediately.
 
 The `.app`, by contrast, has its own permission, and an unsigned rebuild invalidates it
 (see Troubleshooting). Use the `.app` when you want to check what release users will see.
-
-| Build option | Effect |
-|---|---|
-| `UNIVERSAL=1` | Builds one app for both Apple Silicon and Intel Macs |
-| `ZIP=1` | Also writes `build/KeyboardOverlay-<version>-macos.zip` |
-| `SIGN_IDENTITY="…"` | Signs with this certificate |
 
 ## Usage
 
@@ -100,7 +100,7 @@ tccutil reset ListenEvent io.github.paulleephp.keyboard-overlay
 open "/Applications/Keyboard Overlay.app"
 ```
 
-To avoid this while developing, use `go run .` (see [Development](#development-use-go-run)).
+To avoid this while developing, use `go run .` (see [Development](#development-use-go-run-)).
 Or add your Apple ID in Xcode → Settings → Accounts to get a free "Apple Development"
 certificate. `bundle-macos.sh` uses it automatically, and the grant then survives rebuilds.
 
@@ -145,6 +145,7 @@ go run .
 | `internal/settings/` | Saved preferences (JSON) |
 | `assets/` | Font and icon, embedded into the binary by `assets.go` |
 | `scripts/` | `check.sh` all code checks · `bundle-macos.sh` builds the `.app` · `make-icon.swift` regenerates the icon |
+| `docs/` | Screenshot used in this README |
 | `archived/` | The earlier Rust version, kept for reference |
 
 Tests sit next to the code they test (`*_test.go`).
@@ -164,10 +165,23 @@ CI runs the same script on every push.
 
 ## Releasing
 
-1. Bump the number in `VERSION` and commit.
-2. `git tag v0.1.0 && git push origin v0.1.0`
+Bump the number in `VERSION` and commit. Then either:
 
-GitHub Actions then builds the universal app and publishes it as a release with auto-generated notes.
+**Automatically (GitHub Actions):** push a matching tag.
+
+```sh
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+The release workflow builds the universal app and publishes it with auto-generated notes.
+
+**Manually (from your Mac):** build the zip and upload it with the
+[GitHub CLI](https://cli.github.com).
+
+```sh
+UNIVERSAL=1 ZIP=1 ./scripts/bundle-macos.sh
+gh release create v0.1.0 build/KeyboardOverlay-0.1.0-macos.zip --generate-notes
+```
 
 ## Credits
 
