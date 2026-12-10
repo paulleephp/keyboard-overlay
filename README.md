@@ -146,7 +146,7 @@ go run .
 | `main.go` | Entry point: loads settings, starts key capture, opens the overlay |
 | `internal/keys/` | `key.go` key list · `codes.go` macOS/Linux key codes · `labels.go` key text · `layout.go` positions |
 | `internal/input/` | `state.go` held keys shared with the UI · `tap_darwin.*` macOS event tap · `modifiers_darwin.go` left/right modifiers · `evdev_linux.go` Linux reader |
-| `internal/overlay/` | Ebitengine window: `game.go` loop · `keyboard.go` keys · `shapes.go` slanted outlines · `menu*.go` right-click menu · `notice.go` · `fade.go` · `style.go` sizes and colours |
+| `internal/overlay/` | Ebitengine window: `app.go` main loop · `keyboard.go` keys · `shapes.go` slanted outlines · `menu*.go` right-click menu · `notice.go` · `fade.go` · `style.go` sizes and colours |
 | `internal/settings/` | Saved preferences (JSON) |
 | `assets/` | Font and icon, embedded into the binary by `assets.go` |
 | `scripts/` | `check.sh` all code checks · `bundle-macos.sh` builds the `.app` · `make-icon.swift` regenerates the icon |

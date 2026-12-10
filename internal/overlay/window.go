@@ -36,25 +36,25 @@ func configureWindow(s settings.Settings, l keys.Layout) {
 }
 
 // syncWindow applies settings changes to the window (size, always-on-top).
-func (g *Game) syncWindow() {
-	g.layout = keys.Build(g.settings.Sections)
-	w, h := windowSize(g.layout, g.settings.Scale)
-	if g.menu.open {
-		mw, mh := menuSize(len(g.menuItems()))
+func (a *app) syncWindow() {
+	a.layout = keys.Build(a.settings.Sections)
+	w, h := windowSize(a.layout, a.settings.Scale)
+	if a.menu.open {
+		mw, mh := menuSize(len(a.menuItems()))
 		w, h = max(w, mw), max(h, mh)
 	}
 	want := windowState{
 		width:    w,
 		height:   h,
-		floating: g.settings.AlwaysOnTop,
+		floating: a.settings.AlwaysOnTop,
 	}
-	if want == g.window {
+	if want == a.window {
 		return
 	}
 	ebiten.SetWindowSize(w, h)
 	ebiten.SetWindowFloating(want.floating)
-	g.window = want
-	g.dirty = true
+	a.window = want
+	a.dirty = true
 }
 
 // windowSize is the window size, in screen points, needed to show l at scale.

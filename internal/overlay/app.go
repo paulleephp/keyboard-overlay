@@ -18,9 +18,10 @@ import (
 // Title is the window title, also the window name in OBS capture lists.
 const Title = "Keyboard Overlay"
 
-// Game is the overlay. Ebitengine calls Update 60 times a second; Draw only
-// repaints when something changed.
-type Game struct {
+// app is the overlay window. Ebitengine calls Update 60 times a second; Draw
+// only repaints when something changed. (Ebitengine began as a game engine, so
+// its API calls this an ebiten.Game and starts it with RunGame.)
+type app struct {
 	state        *input.State
 	settings     settings.Settings
 	settingsPath string
@@ -48,7 +49,7 @@ func Run(state *input.State, s settings.Settings, settingsPath string) error {
 	if err != nil {
 		return err
 	}
-	g := &Game{
+	a := &app{
 		state:        state,
 		settings:     s,
 		settingsPath: settingsPath,
@@ -57,80 +58,80 @@ func Run(state *input.State, s settings.Settings, settingsPath string) error {
 		fade:         newFader(),
 		dirty:        true,
 	}
-	configureWindow(s, g.layout)
-	return ebiten.RunGameWithOptions(g, &ebiten.RunGameOptions{
+	configureWindow(s, a.layout)
+	return ebiten.RunGameWithOptions(a, &ebiten.RunGameOptions{
 		ScreenTransparent: true,
 		SingleThread:      true, // keeps Update on the main thread, which RequestAccess needs
 	})
 }
 
 // Update reads input and window events; it never draws.
-func (g *Game) Update() error {
-	if !g.started {
+func (a *app) Update() error {
+	if !a.started {
 		input.RequestAccess() // must happen after launch, on the main thread
-		g.started = true
+		a.started = true
 	}
-	g.readState()
-	g.handlePointer()
-	g.syncWindow()
-	if g.fade.step(g.pressed) || g.menu.open {
-		g.dirty = true
+	a.readState()
+	a.handlePointer()
+	a.syncWindow()
+	if a.fade.step(a.pressed) || a.menu.open {
+		a.dirty = true
 	}
-	if g.quit {
+	if a.quit {
 		return ebiten.Termination
 	}
 	return nil
 }
 
 // Draw repaints only when needed; otherwise the previous frame stays on screen.
-func (g *Game) Draw(screen *ebiten.Image) {
-	if size := screen.Bounds().Size(); size != g.screen {
-		g.screen = size
-		g.dirty = true
+func (a *app) Draw(screen *ebiten.Image) {
+	if size := screen.Bounds().Size(); size != a.screen {
+		a.screen = size
+		a.dirty = true
 	}
-	if !g.dirty {
+	if !a.dirty {
 		return
 	}
-	g.dirty = false
+	a.dirty = false
 	screen.Clear()
 
 	scale := deviceScale()
-	u := unitPx * g.settings.Scale * scale
-	drawBackground(screen, u, g.settings.Background)
-	drawKeyboard(screen, g.font, g.layout, g.pressed, g.fade, point{padding * u, padding * u}, u)
-	if g.problem != "" {
-		drawNotice(screen, g.font, g.problem, scale)
+	u := unitPx * a.settings.Scale * scale
+	drawBackground(screen, u, a.settings.Background)
+	drawKeyboard(screen, a.font, a.layout, a.pressed, a.fade, point{padding * u, padding * u}, u)
+	if a.problem != "" {
+		drawNotice(screen, a.font, a.problem, scale)
 	}
-	if g.menu.open {
-		drawMenu(screen, g.font, g.menuItems(), scale)
+	if a.menu.open {
+		drawMenu(screen, a.font, a.menuItems(), scale)
 	}
 }
 
 // Layout is required by Ebitengine; LayoutF below is what it actually uses.
-func (g *Game) Layout(width, height int) (int, int) {
-	w, h := g.LayoutF(float64(width), float64(height))
+func (a *app) Layout(width, height int) (int, int) {
+	w, h := a.LayoutF(float64(width), float64(height))
 	return int(w), int(h)
 }
 
 // LayoutF draws in device pixels so the overlay stays sharp on high-DPI screens.
-func (g *Game) LayoutF(width, height float64) (float64, float64) {
+func (a *app) LayoutF(width, height float64) (float64, float64) {
 	s := deviceScale()
 	return width * s, height * s
 }
 
 // readState picks up key changes from the capture goroutine.
-func (g *Game) readState() {
-	v := g.state.Version()
-	if v == g.seen && g.pressed != nil {
+func (a *app) readState() {
+	v := a.state.Version()
+	if v == a.seen && a.pressed != nil {
 		return
 	}
-	g.seen = v
-	g.pressed, g.problem = g.state.Snapshot()
-	g.dirty = true
+	a.seen = v
+	a.pressed, a.problem = a.state.Snapshot()
+	a.dirty = true
 }
 
-func (g *Game) save() {
-	if err := g.settings.Save(g.settingsPath); err != nil {
+func (a *app) save() {
+	if err := a.settings.Save(a.settingsPath); err != nil {
 		log.Printf("saving settings: %v", err)
 	}
 }
