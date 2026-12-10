@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: ./scripts/check.sh
+      - run: ./scripts/bundle-macos.sh
+
+  # Linux support is experimental; this keeps it compiling and tested.
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      # Ebitengine's window (GLFW) needs the X11 and OpenGL headers.
+      - run: >
+          sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev libx11-dev
+          libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev libxxf86vm-dev
+      - run: ./scripts/check.sh
+      - run: go build .
