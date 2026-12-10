@@ -3,7 +3,10 @@ package keys
 import "testing"
 
 func TestEveryVisibleKeyHasAKeyCode(t *testing.T) {
-	platforms := map[string]map[uint16]Key{"macOS": macCodes, "Linux": linuxCodes}
+	platforms := map[string]map[uint16]Key{
+		"macOS": macCodes,
+		"Linux": linuxCodes,
+	}
 	for name, table := range platforms {
 		reachable := map[Key]bool{}
 		for _, k := range table {
@@ -23,8 +26,10 @@ func TestLeftAndRightModifiersAreDistinct(t *testing.T) {
 		code uint16
 		want Key
 	}{
-		{FromMac, 55, LMeta}, {FromMac, 54, RMeta},
-		{FromLinux, 125, LMeta}, {FromLinux, 126, RMeta},
+		{FromMac, 55, LMeta},
+		{FromMac, 54, RMeta},
+		{FromLinux, 125, LMeta},
+		{FromLinux, 126, RMeta},
 	}
 	for _, c := range cases {
 		if got, _ := c.from(c.code); got != c.want {

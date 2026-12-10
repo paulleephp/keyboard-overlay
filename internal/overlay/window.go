@@ -43,7 +43,11 @@ func (g *Game) syncWindow() {
 		mw, mh := menuSize(len(g.menuItems()))
 		w, h = max(w, mw), max(h, mh)
 	}
-	want := windowState{width: w, height: h, floating: g.settings.AlwaysOnTop}
+	want := windowState{
+		width:    w,
+		height:   h,
+		floating: g.settings.AlwaysOnTop,
+	}
 	if want == g.window {
 		return
 	}

@@ -58,7 +58,10 @@ func fillShape(dst *ebiten.Image, outline []point, c color.Color) {
 }
 
 func strokeShape(dst *ebiten.Image, outline []point, width float64, c color.Color) {
-	stroke := &vector.StrokeOptions{Width: float32(width), LineJoin: vector.LineJoinRound}
+	stroke := &vector.StrokeOptions{
+		Width:    float32(width),
+		LineJoin: vector.LineJoinRound,
+	}
 	vector.StrokePath(dst, path(outline), stroke, drawOptions(c))
 }
 

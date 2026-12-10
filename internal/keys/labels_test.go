@@ -6,7 +6,11 @@ import (
 )
 
 func TestShiftShowsSymbols(t *testing.T) {
-	cases := map[Key][2]string{D1: {"1", "!"}, Quote: {"'", `"`}, Slash: {"/", "?"}}
+	cases := map[Key][2]string{
+		D1:    {"1", "!"},
+		Quote: {"'", `"`},
+		Slash: {"/", "?"},
+	}
 	for k, want := range cases {
 		if got := Label(k, false); got != want[0] {
 			t.Errorf("Label(%q) = %q", want[0], got)
@@ -18,7 +22,11 @@ func TestShiftShowsSymbols(t *testing.T) {
 }
 
 func TestShiftLeavesOtherKeysAlone(t *testing.T) {
-	for k, want := range map[Key]string{A: "A", Tab: "TAB"} {
+	unshifted := map[Key]string{
+		A:   "A",
+		Tab: "TAB",
+	}
+	for k, want := range unshifted {
 		if got := Label(k, true); got != want {
 			t.Errorf("shifted Label = %q, want %q", got, want)
 		}
