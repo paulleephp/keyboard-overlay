@@ -16,7 +16,7 @@ const (
 	noticeCorner      = 8
 )
 
-// drawNotice shows a warning box (e.g. "grant permission") centred in the window.
+// drawNotice shows a warning box (e.a. "grant permission") centred in the window.
 func drawNotice(dst *ebiten.Image, font *text.GoTextFaceSource, message string, scale float64) {
 	lines := strings.Split(message, "\n")
 	size := noticeTextSize * scale

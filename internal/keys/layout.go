@@ -22,7 +22,11 @@ type Sections struct {
 
 // AllSections shows everything.
 func AllSections() Sections {
-	return Sections{FunctionRow: true, Navigation: true, Arrows: true}
+	return Sections{
+		FunctionRow: true,
+		Navigation:  true,
+		Arrows:      true,
+	}
 }
 
 // Placed is a key at a position; X, Y and W are in quarter keys.
@@ -101,7 +105,12 @@ func Build(s Sections) Layout {
 func (l *Layout) place(x, y int, row []Key) {
 	for _, k := range row {
 		w := width(k)
-		l.Keys = append(l.Keys, Placed{Key: k, X: x, Y: y, W: w})
+		l.Keys = append(l.Keys, Placed{
+			Key: k,
+			X:   x,
+			Y:   y,
+			W:   w,
+		})
 		x += w
 	}
 }

@@ -16,7 +16,16 @@ func (r rect) center() point {
 	return point{r.x + r.w/2, r.y + r.h/2}
 }
 
-// inset shrinks r by d on every side.
+// inset returns r shrunk by d on every side, keeping the same centre: the left
+// and top edges move in by d, and the width and height each lose 2*d.
+// A negative d grows the rect instead.
+//
+// For example, rect{x: 0, y: 0, w: 10, h: 10}.inset(2) is rect{2, 2, 6, 6}.
+//
+// It's used to leave the gap between neighbouring keys, to keep a key's
+// outline inside its slot (lines are drawn centred on the path, so half the
+// line width would otherwise stick out), to find the centres of rounded
+// corners, and to pad the menu's hover highlight.
 func (r rect) inset(d float64) rect {
 	return rect{r.x + d, r.y + d, r.w - 2*d, r.h - 2*d}
 }
@@ -58,7 +67,10 @@ func fillShape(dst *ebiten.Image, outline []point, c color.Color) {
 }
 
 func strokeShape(dst *ebiten.Image, outline []point, width float64, c color.Color) {
-	stroke := &vector.StrokeOptions{Width: float32(width), LineJoin: vector.LineJoinRound}
+	stroke := &vector.StrokeOptions{
+		Width:    float32(width),
+		LineJoin: vector.LineJoinRound,
+	}
 	vector.StrokePath(dst, path(outline), stroke, drawOptions(c))
 }
 

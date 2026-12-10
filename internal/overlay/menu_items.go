@@ -7,11 +7,11 @@ import (
 	"github.com/paulleephp/keyboard-overlay/internal/settings"
 )
 
-// menuItems lists the settings menu; each click changes g.settings.
-func (g *Game) menuItems() []menuItem {
-	s := &g.settings
+// menuItems lists the settings menu; each click changes a.settings.
+func (a *app) menuItems() []menuItem {
+	s := &a.settings
 	status := "Listening"
-	if g.problem != "" {
+	if a.problem != "" {
 		status = "Not capturing keys"
 	}
 	return []menuItem{
@@ -28,7 +28,7 @@ func (g *Game) menuItems() []menuItem {
 		toggle("Navigation keys", &s.Sections.Navigation),
 		toggle("Arrow keys", &s.Sections.Arrows),
 		toggle("Always on top", &s.AlwaysOnTop),
-		{label: "Quit", action: func() { g.quit = true }},
+		{label: "Quit", action: func() { a.quit = true }},
 	}
 }
 

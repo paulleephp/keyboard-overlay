@@ -22,12 +22,13 @@ const (
 	cornerPoints           = 6    // points per rounded corner; more = smoother
 )
 
+// Colours as hex #RRGGBB, plus AA (opacity) when not fully opaque.
 var (
-	keyColor   = color.White
-	noticeFill = color.NRGBA{A: 230}
-	noticeLine = color.NRGBA{R: 255, G: 214, A: 255}
-	menuFill   = color.NRGBA{R: 28, G: 28, B: 30, A: 245}
-	menuLine   = color.NRGBA{R: 80, G: 80, B: 84, A: 255}
-	menuHover  = color.NRGBA{R: 60, G: 60, B: 66, A: 255}
-	menuDimmed = color.NRGBA{R: 150, G: 150, B: 155, A: 255}
+	keyColor   = color.White                                 // #FFFFFF white: outlines, labels
+	noticeFill = color.NRGBA{A: 230}                         // #000000E6 black, 90% opaque
+	noticeLine = color.NRGBA{R: 255, G: 214, A: 255}         // #FFD600 yellow
+	menuFill   = color.NRGBA{R: 28, G: 28, B: 30, A: 245}    // #1C1C1EF5 near-black, 96% opaque
+	menuLine   = color.NRGBA{R: 80, G: 80, B: 84, A: 255}    // #505054 grey
+	menuHover  = color.NRGBA{R: 60, G: 60, B: 66, A: 255}    // #3C3C42 dark grey
+	menuDimmed = color.NRGBA{R: 150, G: 150, B: 155, A: 255} // #96969B light grey: info-only rows
 )

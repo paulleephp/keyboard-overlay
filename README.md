@@ -71,7 +71,7 @@ cd keyboard-overlay
 | `ARCH=arm64 ./scripts/bundle-macos.sh` | Builds for Apple Silicon (`build/arm64/`) |
 | `ARCH=amd64 ./scripts/bundle-macos.sh` | Builds for Intel (`build/amd64/`) |
 | `ZIP=1 ./scripts/bundle-macos.sh` | Also writes `build/KeyboardOverlay-<version>-macos-<chip>.zip` |
-| `./scripts/check.sh` | Runs every check: formatting, `go vet`, 100-column limit and tests |
+| `./scripts/check.sh` | Runs every check: formatting, `go vet`, staticcheck, 100-column limit and tests |
 | `go test ./...` | Runs the tests only |
 
 Then open the app, e.g. `open "build/arm64/Keyboard Overlay.app"` on Apple Silicon.
@@ -146,7 +146,7 @@ go run .
 | `main.go` | Entry point: loads settings, starts key capture, opens the overlay |
 | `internal/keys/` | `key.go` key list · `codes.go` macOS/Linux key codes · `labels.go` key text · `layout.go` positions |
 | `internal/input/` | `state.go` held keys shared with the UI · `tap_darwin.*` macOS event tap · `modifiers_darwin.go` left/right modifiers · `evdev_linux.go` Linux reader |
-| `internal/overlay/` | Ebitengine window: `game.go` loop · `keyboard.go` keys · `shapes.go` slanted outlines · `menu*.go` right-click menu · `notice.go` · `fade.go` · `style.go` sizes and colours |
+| `internal/overlay/` | Ebitengine window: `app.go` main loop · `keyboard.go` keys · `shapes.go` slanted outlines · `menu*.go` right-click menu · `notice.go` · `fade.go` · `style.go` sizes and colours |
 | `internal/settings/` | Saved preferences (JSON) |
 | `assets/` | Font and icon, embedded into the binary by `assets.go` |
 | `scripts/` | `check.sh` all code checks · `bundle-macos.sh` builds the `.app` · `make-icon.swift` regenerates the icon |
@@ -157,13 +157,16 @@ Tests sit next to the code they test (`*_test.go`).
 
 ## Contributing
 
-Code is formatted with **gofmt**, linted with **go vet**, and lines are kept to 100 columns.
+Code is formatted with **gofmt**, linted with **go vet** and [**staticcheck**](https://staticcheck.dev)
+(all checks on, see `staticcheck.conf`), and lines are kept to 100 columns.
+staticcheck's version is pinned in `go.mod`, so `go tool staticcheck` needs no separate install.
 Editor settings are in `.editorconfig`.
 
 ```sh
 git config core.hooksPath .githooks   # once per clone: blocks commits that fail the checks
 gofmt -w .                            # format everything
-./scripts/check.sh                    # format check, vet, line width, tests
+go tool staticcheck ./...             # lint
+./scripts/check.sh                    # format check, vet, staticcheck, line width, tests
 ```
 
 CI runs the same script on every push.

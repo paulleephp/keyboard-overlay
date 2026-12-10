@@ -1,6 +1,5 @@
 #include <ApplicationServices/ApplicationServices.h>
 #include "tap_darwin.h"
-#include "_cgo_export.h"
 
 static CFMachPortRef tap;
 

@@ -11,42 +11,42 @@ import (
 
 // handlePointer: right-click toggles the menu, left-click picks a menu item,
 // and dragging anywhere else moves the window.
-func (g *Game) handlePointer() {
+func (a *app) handlePointer() {
 	scale := deviceScale()
 	switch {
 	case inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight):
-		g.menu.open = !g.menu.open
-		g.dirty = true
-	case g.menu.open:
+		a.menu.open = !a.menu.open
+		a.dirty = true
+	case a.menu.open:
 		if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-			g.clickMenu(scale)
+			a.clickMenu(scale)
 		}
 	default:
-		if g.drag.update(scale) {
-			g.rememberPosition()
+		if a.drag.update(scale) {
+			a.rememberPosition()
 		}
 	}
 }
 
 // clickMenu runs the clicked item, or closes the menu when clicking outside it.
-func (g *Game) clickMenu(scale float64) {
-	items := g.menuItems()
+func (a *app) clickMenu(scale float64) {
+	items := a.menuItems()
 	x, y := ebiten.CursorPosition()
 	i := menuItemAt(x, y, scale, len(items))
 	switch {
 	case i < 0:
-		g.menu.open = false
+		a.menu.open = false
 	case items[i].action != nil:
 		items[i].action()
-		g.save()
+		a.save()
 	}
-	g.dirty = true
+	a.dirty = true
 }
 
-func (g *Game) rememberPosition() {
+func (a *app) rememberPosition() {
 	x, y := ebiten.WindowPosition()
-	g.settings.Position = &settings.Position{X: x, Y: y}
-	g.save()
+	a.settings.Position = &settings.Position{X: x, Y: y}
+	a.save()
 }
 
 // dragger moves the borderless window while the left button is held.
